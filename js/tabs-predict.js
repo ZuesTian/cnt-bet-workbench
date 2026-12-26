@@ -52,13 +52,22 @@ function modelCardSummary(card) {
   ].join("\n");
 }
 
+async function requestPrediction(family, sample) {
+  const data = await CNTBET.api("/api/predict", { family, sample });
+  const predicted = data.rows?.[0]?.BET_predicted;
+  if (!Number.isFinite(predicted) || predicted !== data.metrics?.BET_predicted) {
+    throw new Error("预测值缺失或与结果明细不一致，请重新计算。");
+  }
+  return data;
+}
+
 CNTBET.runPredict = async function () {
   CNTBET.setStatus("预测中..."); CNTBET.setMessage("", "");
   try {
     const family = CNTBET.qs("#predictFamily").value;
     const sample = CNTBET.collectSample("#predictFields");
     if (CNTBET.showValidation(CNTBET.validateSample(family, sample, "bet"))) return;
-    const data = await CNTBET.api("/api/predict", { family, sample });
+    const data = await requestPrediction(family, sample);
     CNTBET.setStatus("BET预测完成", CNTBET.modelDisplayName(data.model?.direct_model || data.model?.selected_model || ""));
     CNTBET.setMetrics(data.metrics);
     CNTBET.setResult(data, predictionSummary(data), data.rows);
@@ -103,15 +112,30 @@ CNTBET.runWhatIf = async function () {
     const base = CNTBET.collectSample("#predictFields");
     if (CNTBET.showValidation(CNTBET.validateSample(family, base, "bet"))) return;
     const scenario = { ...base, sample_id: (base.sample_id || "sample") + "-what-if" };
+    const fields = new Map(CNTBET.FIELD_DEFS[family].filter(([key]) => key !== "sample_id")
+      .map(([key, , type]) => [key, type]));
+    const changed = new Set();
+    const errors = [];
     for (let i = 1; i <= 3; i += 1) {
       const key = CNTBET.qs("#whatIfKey" + i).value.trim();
       const raw = CNTBET.qs("#whatIfValue" + i).value.trim();
-      if (!key || raw === "") continue;
-      const parsed = Number(raw);
-      scenario[key] = Number.isFinite(parsed) && raw !== "" ? parsed : raw;
+      if (!key && !raw) continue;
+      if (!fields.has(key) || !raw || changed.has(key)) {
+        errors.push("第 " + i + " 组需要有效且不重复的参数名和新值");
+        continue;
+      }
+      const value = fields.get(key) === "number" ? Number(raw) : raw;
+      if (typeof value === "number" && !Number.isFinite(value)) {
+        errors.push(key + " 需要有效数值");
+        continue;
+      }
+      changed.add(key);
+      scenario[key] = value;
     }
-    const baseData = await CNTBET.api("/api/predict", { family, sample: base });
-    const scenarioData = await CNTBET.api("/api/predict", { family, sample: scenario });
+    if (!errors.length && ![...changed].some(key => scenario[key] !== base[key])) errors.push("请至少修改一个参数后再对比");
+    if (CNTBET.showValidation(errors.concat(CNTBET.validateSample(family, scenario, "bet")))) return;
+    const baseData = await requestPrediction(family, base);
+    const scenarioData = await requestPrediction(family, scenario);
     const rows = [
       { scenario: "当前", ...(baseData.rows?.[0] || {}) },
       { scenario: "what-if", ...(scenarioData.rows?.[0] || {}) },

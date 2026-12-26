@@ -20,12 +20,12 @@
         cell += character;
       }
     }
+    if (quoted) throw new Error("粘贴表格中的引号未闭合或单元格包含换行，请检查后重试。");
     cells.push(cell.trim());
     return cells;
   }
 
-  function detectTable(text) {
-    const lines = String(text).split(/\r?\n/).filter((line) => line.trim()).slice(0, 30);
+  function detectTable(lines) {
     if (lines.length < 2) throw new Error("粘贴内容至少需要表头和一行数据。");
     const candidates = ["\t", ",", ";", "|"]
       .map((delimiter, priority) => {
@@ -49,13 +49,20 @@
   }
 
   function normalizePastedTable(value) {
-    const text = String(value || "").trim();
-    if (!text) throw new Error("请先粘贴 Excel 单元格或 CSV 数据。");
-    const selected = detectTable(text);
-    const rows = text.split(/\r?\n/).filter((line) => line.trim()).map((line) => parseRow(line, selected.delimiter));
+    const text = String(value || "").replace(/^\uFEFF/, "");
+    if (!text.trim()) throw new Error("请先粘贴 Excel 单元格或 CSV 数据。");
+    if (new Blob([text]).size > 1024 * 1024) throw new Error("粘贴内容不能超过 1 MB。");
+    const lines = text.split(/\r\n?|\n/).filter(line => line.trim());
+    if (lines.length > 201) throw new Error("粘贴数据不能超过 200 行（不含表头）。");
+    const selected = detectTable(lines.slice(0, 30));
+    const rows = lines.map(line => parseRow(line, selected.delimiter));
     if (rows.some((row) => row.length !== selected.width)) throw new Error("粘贴表格的列数不一致，请检查缺失单元格或引号。");
+    const headers = rows[0].map(key => key.toLowerCase());
+    if (headers.includes("") || new Set(headers).size !== headers.length) throw new Error("表头不能留空或重复。");
+    const csv = rows.map((row) => row.map(csvCell).join(",")).join("\n");
+    if (new Blob([csv]).size > 1024 * 1024) throw new Error("转换后的 CSV 超过 1 MB。");
     return {
-      csv: rows.map((row) => row.map(csvCell).join(",")).join("\n"),
+      csv,
       columnCount: selected.width,
       rowCount: rows.length - 1,
       delimiterLabel: { "\t": "Excel 制表符", ",": "逗号", ";": "分号", "|": "竖线" }[selected.delimiter],

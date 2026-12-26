@@ -13,8 +13,18 @@ CNTBET.api = async function (path, payload) {
   const options = payload
     ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }
     : {};
-  const response = await fetch(`${window.CNTBET_API_BASE}${path}`, { ...options, signal: AbortSignal.timeout(60000) });
-  const raw = await response.text();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 60000);
+  let response, raw;
+  try {
+    response = await fetch(`${window.CNTBET_API_BASE}${path}`, { ...options, signal: controller.signal });
+    raw = await response.text();
+  } catch (err) {
+    if (controller.signal.aborted) throw new Error("请求超时，请稍后重试。");
+    throw new Error("无法连接到预测服务，请检查网络后重试。");
+  } finally {
+    clearTimeout(timer);
+  }
   let data;
   try {
     data = JSON.parse(raw);
@@ -23,7 +33,7 @@ CNTBET.api = async function (path, payload) {
     if (response.status === 429) throw new Error("请求过于频繁，请稍后再试。");
     throw new Error("服务返回了无法识别的响应。");
   }
-  if (!response.ok || !data.ok) throw new Error(data.error || "HTTP " + response.status);
+  if (!response.ok || data?.ok !== true) throw new Error(data?.error || "服务未返回有效结果，请稍后重试。");
   return data;
 };
 

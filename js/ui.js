@@ -70,6 +70,15 @@ CNTBET.DISPLAY_LABELS = {
   log10_mae: "log10 MAE",
   target_bet: "目标 BET",
   count: "推荐数",
+  rank: "排名",
+  wall_count: "层数",
+  count_ratio_pct: "数量占比（%）",
+  diameter_nm: "外径（nm）",
+  length_um: "长度（μm）",
+  scenario: "方案",
+  abs_error_to_target: "绝对误差",
+  factor: "影响因素",
+  direction: "方向",
   row_count: "数据行数",
   column_count: "字段数",
   prediction_rows: "成功行",
@@ -95,6 +104,7 @@ CNTBET.DISPLAY_VALUES = {
 };
 
 CNTBET.displayValue = function (value, key) {
+  if (Number.isInteger(value) && ["rank", "wall_count", "count", "row_count", "column_count", "prediction_rows", "error_rows", "model_samples"].includes(key)) return String(value);
   if (typeof value === "number") return CNTBET.formatValue(value);
   const text = String(value ?? "");
   if (!text) return "";
@@ -122,15 +132,47 @@ CNTBET.labelForMetric = function (key) {
   return CNTBET.DISPLAY_LABELS[key] || key;
 };
 
+CNTBET.clearResult = function (running = false) {
+  const mode = CNTBET.qs(".mode-tabs .active").dataset.mode;
+  CNTBET.qs("#resultTitle").textContent = running ? CNTBET.MODE_TITLES[mode] + "结果" : "结果面板";
+  CNTBET.qs("#metricGrid").innerHTML = "";
+  CNTBET.qs("#metricDetails").open = false;
+  CNTBET.setResult(null, "", []);
+  CNTBET.setMessage("", "");
+  CNTBET.setStatus(running ? "处理中" : "等待计算");
+  const hints = {
+    quick: ["理论 BET", "填写样品属性，TEM 各行占比合计应为 100%"],
+    predict: ["BET 预测", "选择碳管体系并填写参数"],
+    resistivity: ["粉末电阻率", "输入 BET、压实密度和样品参数"],
+    batch: ["批量预测", "导入表格后先预览字段与数据行"],
+    inverse: ["反向设计", "选择碳管体系并设定目标 BET"],
+  };
+  const [label, hint] = hints[mode];
+  CNTBET.qs("#primaryLabel").textContent = label;
+  CNTBET.qs("#primaryValue").classList.add("empty-result");
+  CNTBET.qs("#primaryValue").textContent = running ? "处理中" : "待计算";
+  CNTBET.qs("#primaryUnit").textContent = "";
+  CNTBET.qs("#primaryMeta").textContent = hint;
+};
+
 CNTBET.setStatus = function (text, detail) {
   CNTBET.qs("#statusText").textContent = text || "";
   CNTBET.qs("#pathLine").textContent = detail || "";
-  const state = CNTBET.qs("#resultState");
-  if (state) state.textContent = /失败|不可用|错误|无效|不正确|检查/.test(text || "") ? "CHECK" : (/完成|成功/.test(text || "") ? "READY" : (/等待|尚无|暂无|请先|导入/.test(text || "") ? "PENDING" : "WORKING"));
+  const result = CNTBET.qs("#results");
+  if (/失败|不可用|错误|无效|不正确|检查|修正/.test(text)) {
+    result.dataset.state = "error";
+    CNTBET.qs("#primaryValue").textContent = "未完成";
+  } else if (/完成|成功/.test(text)) {
+    result.dataset.state = "ready";
+  } else if (/等待|尚无|暂无|请先/.test(text)) {
+    result.dataset.state = "pending";
+  } else {
+    result.dataset.state = "running";
+  }
 };
 
 CNTBET.setMessage = function (level, text) {
-  if (level === "error" && text) CNTBET.qs("#resultState").textContent = "CHECK";
+  if (level === "error" && text) CNTBET.qs("#results").dataset.state = "error";
   CNTBET.qs("#messages").innerHTML = text
     ? '<div class="message ' + level + '">' + CNTBET.escapeHtml(text) + '</div>'
     : "";
@@ -154,16 +196,24 @@ CNTBET.PRIMARY_METRICS = [
 
 CNTBET.setPrimaryResult = function (metrics) {
   const match = CNTBET.PRIMARY_METRICS.find(([key]) => metrics?.[key] != null && metrics[key] !== "" && Number.isFinite(Number(metrics[key])));
-  if (!match) return;
+  if (!match) {
+    CNTBET.qs("#primaryLabel").textContent = "结果详情";
+    CNTBET.qs("#primaryValue").textContent = "见下方";
+    CNTBET.qs("#primaryMeta").textContent = "请查看指标或结果明细";
+    CNTBET.qs("#primaryUnit").textContent = "";
+    return;
+  }
   const [key, label, unit] = match;
   const value = Number(metrics[key]);
   CNTBET.qs("#primaryLabel").textContent = label;
   CNTBET.qs("#primaryValue").classList.remove("empty-result");
-  CNTBET.qs("#primaryValue").textContent = Math.abs(value) >= 100 ? value.toFixed(1) : value.toPrecision(4);
+  CNTBET.qs("#primaryValue").textContent = unit === "行" ? String(value) : Math.abs(value) >= 100 ? value.toFixed(1) : value.toPrecision(4);
   CNTBET.qs("#primaryUnit").textContent = unit;
+  const low = metrics[key + "_p05"];
+  const high = metrics[key + "_p95"];
   const confidence = metrics.resistivity_prediction_confidence
     ? "可信度 " + CNTBET.displayValue(metrics.resistivity_prediction_confidence, "resistivity_prediction_confidence")
-    : "结果详情可在下方展开";
+    : low != null && high != null ? "P05 – P95  " + CNTBET.formatValue(low) + " – " + CNTBET.formatValue(high) : "结果详情可在下方展开";
   CNTBET.qs("#primaryMeta").textContent = confidence;
 };
 
@@ -177,7 +227,7 @@ CNTBET.setMetrics = function (metrics) {
 
 CNTBET.renderTable = function (container, rows) {
   if (!rows || !rows.length) { container.innerHTML = ""; return; }
-  const columns = Object.keys(rows[0]).slice(0, 18);
+  const columns = Object.keys(rows[0]);
   container.innerHTML =
     "<table><thead><tr>" +
     columns.map((col) => "<th>" + CNTBET.escapeHtml(CNTBET.labelForMetric(col)) + "</th>").join("") +

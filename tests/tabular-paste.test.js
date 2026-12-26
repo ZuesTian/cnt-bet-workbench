@@ -20,3 +20,17 @@ test("rejects a malformed one-column paste", () => {
   assert.throws(() => normalizePastedTable("sample_id\nMW-001"), /未识别到表格分隔符/);
 });
 
+test("preserves a blank final optional value and checks headers and quotes", () => {
+  assert.equal(normalizePastedTable("sample_id\tnote\rMW-001\t\r").csv, "sample_id,note\nMW-001,");
+  assert.throws(() => normalizePastedTable("A,a\n1,2"), /重复/);
+  assert.throws(() => normalizePastedTable("\tB\n1\t2"), /表头/);
+  assert.throws(() => normalizePastedTable('A,B\n1,"two'), /引号/);
+});
+
+test("enforces row and byte limits including multibyte clipboard data", () => {
+  const table = "A,B\n" + "1,2\n".repeat(200);
+  assert.equal(normalizePastedTable(table).rowCount, 200);
+  assert.throws(() => normalizePastedTable(table + "1,2"), /200/);
+  assert.throws(() => normalizePastedTable("A,B\n1," + "样".repeat(350000)), /1 MB/);
+});
+

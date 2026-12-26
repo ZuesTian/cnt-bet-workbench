@@ -3,183 +3,217 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f3f5f0" />
+    <meta name="theme-color" content="#f2f5fa" />
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content="CNT BET、粉末电阻率、批量预测与反向设计工作台" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a756d'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='none' stroke='%23d1eb83' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23d1eb83'/%3E%3C/svg%3E">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c2349'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='none' stroke='%235de8ff' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%235de8ff'/%3E%3C/svg%3E">
     <title>CNT-BET 预测工作台</title>
     <script src="theme.js?v=20261125"></script>
-    <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="theme.css?v=20261125" />
+    <link rel="stylesheet" href="styles.css?v=20261227-ui2" />
+    <link rel="stylesheet" href="theme.css?v=20261227-ui2" />
     <script defer src="usage-client.js?v=20261125-usage1"></script>
 </head>
   <body>
-    <main class="workbench-shell">
-      <aside class="sidebar">
-        <header class="brand-block">
-          <a class="brand" href="#" aria-label="CNT-BET 工作台">
-            <span class="brand-mark" aria-hidden="true"></span>
-            <span>CNT-BET</span>
-          </a>
-          <div class="service-state"><i id="serviceDot"></i><span id="serviceText">连接中</span></div>
-        </header>
-
-        <div class="sidebar-tools">
-          <a href="https://zuestian.github.io/Cnanotools/">返回 CNT LAB</a>
-          <button type="button" data-theme-toggle>
-            <span data-theme-icon aria-hidden="true">☾</span><span data-theme-label>深色</span>
+    <svg class="icon-set" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="quick" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-13h-8l1-7Z"/></symbol>
+      <symbol id="predict" viewBox="0 0 24 24"><path d="M3 20V4m0 16h18M6 14l4-4 4 2 6-7m-4 0h4v4"/></symbol>
+      <symbol id="resistivity" viewBox="0 0 24 24"><path d="M2 12h3l2-5 4 10 3-10 3 10 2-5h3"/></symbol>
+      <symbol id="batch" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 10v10"/></symbol>
+      <symbol id="inverse" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></symbol>
+      <symbol id="settings" viewBox="0 0 24 24"><path d="M4 6h3m4 0h9M4 12h9m4 0h3M4 18h3m4 0h9"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></symbol>
+      <symbol id="play" viewBox="0 0 24 24"><path d="M6 4.7v14.6c0 1 1 1.6 1.9 1l12-7.3c.8-.5.8-1.5 0-2l-12-7.3c-1-.6-1.9 0-1.9 1Z"/></symbol>
+      <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.2"/></symbol>
+      <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+      <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
+      <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 14h10l1-14M10 10v6m4-6v6"/></symbol>
+      <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8l10-5ZM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+      <symbol id="result" viewBox="0 0 24 24"><path d="M3 20h18M6 16v-5m6 5V4m6 12V8"/></symbol>
+    </svg>
+    <header class="app-topbar">
+      <div class="bar-inner shell">
+        <a class="brand" href="#mainContent" aria-label="CNT-BET 预测工作台">
+          <svg class="brand-symbol" viewBox="0 0 36 36" aria-hidden="true">
+            <path stroke="#53ebff" d="m18 4 12 7v14l-12 7-12-7V11z"/>
+            <path stroke="#78abff" d="M6 11l12 7 12-7m-12 7v14"/><path stroke="#b5fbff" d="M6 18l12 7 12-7m-18-4 12-6"/>
+          </svg>
+          <span><strong>CNT-BET</strong><small>材料性质预测</small></span>
+        </a>
+        <nav class="mode-tabs" aria-label="预测功能">
+          <button class="active" data-mode="quick" aria-current="page"><svg aria-hidden="true"><use href="#quick"/></svg>快速估算</button>
+          <button data-mode="predict"><svg aria-hidden="true"><use href="#predict"/></svg>BET 预测</button>
+          <button data-mode="resistivity"><svg aria-hidden="true"><use href="#resistivity"/></svg>粉末电阻率</button>
+          <button data-mode="batch"><svg aria-hidden="true"><use href="#batch"/></svg>批量预测</button>
+          <button data-mode="inverse"><svg aria-hidden="true"><use href="#inverse"/></svg>反向设计</button>
+        </nav>
+        <div class="topbar-actions">
+          <div class="service-state" role="status"><i id="serviceDot"></i><span id="serviceText">连接中</span></div>
+          <a class="portal-link" href="https://zuestian.github.io/Cnanotools/"><svg aria-hidden="true"><use href="#back"/></svg>返回 CNT LAB</a>
+          <button class="theme-toggle" type="button" data-theme-toggle>
+            <svg class="moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.7 13A9 9 0 0 1 11 3.3a8.9 8.9 0 1 0 9.7 9.7Z"/></svg>
+            <svg class="sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg>
+            <span data-theme-label>深色</span>
           </button>
         </div>
-
-        <nav class="mode-tabs" aria-label="预测功能">
-          <button class="active" data-mode="quick"><b>01</b><span>快速估算</span></button>
-          <button data-mode="predict"><b>02</b><span>BET 预测</span></button>
-          <button data-mode="resistivity"><b>03</b><span>粉末电阻率</span></button>
-          <button data-mode="batch"><b>04</b><span>批量预测</span></button>
-          <button data-mode="inverse"><b>05</b><span>反向设计</span></button>
-        </nav>
-
-        <details class="model-details">
-          <summary>模型详情</summary>
-          <section class="model-status" id="modelStatus"></section>
-        </details>
-
-        <footer class="sidebar-foot">
-          <span id="version">—</span>
-          <small>研究筛选用途</small>
-        </footer>
-      </aside>
-
-      <section class="workspace">
-        <header class="workspace-head">
-          <div>
-            <p class="eyebrow">PREDICTION WORKSPACE</p>
-            <h1 id="workspaceTitle">快速估算</h1>
-          </div>
-          <div class="status-line">
-            <strong id="statusText">等待操作</strong>
-            <span id="pathLine"></span>
-          </div>
-        </header>
-
-        <div class="workspace-grid">
+      </div>
+    </header>
+    <main class="shell" id="mainContent">
+      <div class="workspace-grid">
           <section class="input-card" aria-label="输入参数">
             <header class="card-head">
-              <span>输入参数</span>
-              <small>INPUT</small>
+              <h1><svg aria-hidden="true"><use href="#settings"/></svg><span id="workspaceTitle">快速估算</span></h1>
+              <small>输入参数</small>
             </header>
 
             <section id="panel-quick" class="mode-panel active">
-              <div class="panel-intro"><h2>CNT 快速估算</h2><p>结构与纯度参考场</p></div>
-              <div class="grid two">
-                <label>纯度 (%)<input id="quickPurity" type="number" step="0.1" value="96" /></label>
-                <label>实测 BET（可选）<input id="quickActual" type="number" step="1" value="260" /></label>
-                <label>压实密度 (g/cm³)<input id="quickCompactDensity" type="number" step="0.001" value="0.95" /></label>
+              <h2>样品属性</h2>
+              <div class="grid three">
+                <label>纯度 <span>%</span><input id="quickPurity" type="number" step="0.1" value="96" /></label>
+                <label>实测 BET <span>m²/g · 可选</span><input id="quickActual" type="number" step="1" value="260" /></label>
+                <label>压实密度 <span>g/cm³</span><input id="quickCompactDensity" type="number" step="0.001" value="0.95" /></label>
+              </div>
+              <div class="section-line">
+                <h2>TEM 结构分布</h2>
+                <button id="addTemRow" type="button" class="add-row"><svg aria-hidden="true"><use href="#plus"/></svg>添加一行</button>
               </div>
               <div class="table-editor">
                 <table class="edit-table" id="temTable">
-                  <thead><tr><th>层数</th><th>占比 %</th><th>外径 nm</th><th>长度 μm</th><th></th></tr></thead>
+                  <thead><tr><th>层数</th><th>占比 %</th><th>外径 nm</th><th>长度 μm</th><th aria-label="移除该行"></th></tr></thead>
                   <tbody></tbody>
                 </table>
               </div>
+              <div class="ratio-summary">
+                <span id="rowCount">0 组</span>
+                <div class="ratio-track" id="ratioTrack" aria-hidden="true"></div>
+                <span>占比合计 <output title="各行占比之和应为 100%，允许 0.1 个百分点的舍入误差" id="ratioTotal">—</output></span>
+              </div>
               <div class="actions">
-                <button id="addTemRow" type="button" class="quiet-action">添加一行</button>
-                <button id="quickRun" type="button" class="primary-action">开始计算 <span>→</span></button>
+                <button id="quickRun" type="button" class="primary-action"><svg aria-hidden="true"><use href="#play"/></svg>开始计算</button>
               </div>
             </section>
 
             <section id="panel-predict" class="mode-panel">
-              <div class="panel-intro"><h2>BET 预测</h2><p>结构或工艺模型</p></div>
               <label>碳管体系<select id="predictFamily"><option value="mwcnt">MWCNT · 结构模型</option><option value="swcnt">SWCNT · 工艺模型</option></select></label>
               <div id="predictFields" class="field-stack"></div>
               <details class="secondary-tools">
-                <summary>What-if 参数对比</summary>
+                <summary>参数对比 · What-if</summary>
+                <datalist id="parameterNames"></datalist>
                 <div class="what-if-grid">
-                  <label>参数 1<input id="whatIfKey1" type="text" placeholder="diameter_mean_nm" /></label>
+                  <label>参数 1<input id="whatIfKey1" type="text" list="parameterNames" placeholder="选择或输入参数名" /></label>
                   <label>新值<input id="whatIfValue1" type="text" /></label>
-                  <label>参数 2<input id="whatIfKey2" type="text" placeholder="wall_mean" /></label>
+                  <label>参数 2<input id="whatIfKey2" type="text" list="parameterNames" placeholder="选择或输入参数名" /></label>
                   <label>新值<input id="whatIfValue2" type="text" /></label>
-                  <label>参数 3<input id="whatIfKey3" type="text" placeholder="purity_pct" /></label>
+                  <label>参数 3<input id="whatIfKey3" type="text" list="parameterNames" placeholder="选择或输入参数名" /></label>
                   <label>新值<input id="whatIfValue3" type="text" /></label>
                 </div>
               </details>
               <div class="actions">
-                <button id="explainRun" type="button" class="quiet-action">解释</button>
-                <button id="whatIfRun" type="button" class="quiet-action">对比</button>
-                <button id="predictRun" type="button" class="primary-action">预测 BET <span>→</span></button>
+                <button id="explainRun" type="button" class="quiet-action">模型解释</button>
+                <button id="whatIfRun" type="button" class="quiet-action">参数对比</button>
+                <button id="predictRun" type="button" class="primary-action"><svg aria-hidden="true"><use href="#play"/></svg>预测 BET</button>
               </div>
             </section>
 
             <section id="panel-resistivity" class="mode-panel">
-              <div class="panel-intro"><h2>粉末电阻率</h2><p>定量模型与可信区间</p></div>
               <label>碳管体系<select id="resistivityFamily"><option value="mwcnt">MWCNT</option><option value="swcnt">SWCNT（不可用）</option></select></label>
               <div id="resistivityFields" class="field-stack"></div>
-              <div class="actions"><button id="resistivityRun" type="button" class="primary-action">预测电阻率 <span>→</span></button></div>
+              <div class="actions"><button id="resistivityRun" type="button" class="primary-action"><svg aria-hidden="true"><use href="#play"/></svg>预测电阻率</button></div>
             </section>
 
             <section id="panel-batch" class="mode-panel">
-              <div class="panel-intro"><h2>批量预测</h2><p>最多 1 MB / 200 行</p></div>
+              <p class="hint">支持 CSV、XLSX 和 XLSM 文件，最大 1 MB、200 行。文件和粘贴内容请选择一种。</p>
               <div class="grid two">
                 <label>任务<select id="batchTask"><option value="bet">BET 预测</option><option value="resistivity">粉末电阻率</option><option value="joint">联合预测</option></select></label>
                 <label>碳管体系<select id="batchFamily"><option value="mwcnt">MWCNT</option><option value="swcnt">SWCNT</option></select></label>
               </div>
-              <label class="file-field">CSV / Excel<input id="batchFile" type="file" accept=".csv,.xlsx,.xlsm" /></label><button type="button" id="clearBatchFile">清除所选文件</button>
+              <label class="file-field">选择文件<input id="batchFile" type="file" accept=".csv,.xlsx,.xlsm" /></label><button type="button" id="clearBatchFile" hidden>清除所选文件</button>
               <label>或粘贴 Excel / CSV<textarea id="batchText" rows="6" spellcheck="false" placeholder="从 Excel 复制含表头的单元格区域后按 Ctrl+V；也支持 CSV、分号或竖线分隔文本"></textarea></label>
               <div class="actions">
                 <button id="batchClipboard" type="button" class="quiet-action">读取剪贴板</button>
                 <button id="batchPreviewRun" type="button" class="quiet-action">预览</button>
-                <button id="batchPredictRun" type="button" class="primary-action">批量预测 <span>→</span></button>
+                <button id="batchPredictRun" type="button" class="primary-action"><svg aria-hidden="true"><use href="#play"/></svg>批量预测</button>
               </div>
             </section>
 
             <section id="panel-inverse" class="mode-panel">
-              <div class="panel-intro"><h2>反向设计</h2><p>从目标 BET 搜索候选参数</p></div>
+              <p class="hint">设定目标比表面积，从候选参数中筛选接近目标的方案。</p>
               <label>碳管体系<select id="inverseFamily"><option value="mwcnt">MWCNT</option><option value="swcnt">SWCNT</option></select></label>
               <div class="grid three">
-                <label>目标 BET<input id="targetBet" type="number" value="220" /></label>
+                <label>目标 BET <span>m²/g</span><input id="targetBet" type="number" value="220" /></label>
                 <label>候选数<input id="candidateCount" type="number" value="3000" /></label>
                 <label>推荐数<input id="recommendCount" type="number" value="10" /></label>
               </div>
-              <div class="actions"><button id="inverseRun" type="button" class="primary-action">搜索方案 <span>→</span></button></div>
+              <div class="actions"><button id="inverseRun" type="button" class="primary-action"><svg aria-hidden="true"><use href="#play"/></svg>搜索方案</button></div>
             </section>
           </section>
 
-          <section class="result-card" aria-live="polite">
-            <header class="card-head dark">
-              <span>预测结果</span>
-              <small id="resultState">PENDING</small>
-            </header>
-            <div id="primaryResult" class="primary-result">
-              <span id="primaryLabel">等待计算</span>
-              <strong id="primaryValue" class="empty-result">待计算</strong>
-              <small id="primaryUnit"></small>
-              <p id="primaryMeta">输入参数后开始预测</p>
-            </div>
-            <section class="messages" id="messages"></section>
-            <pre id="resultSummary" class="result-summary"></pre>
-            <details class="result-details" id="metricDetails">
-              <summary>全部指标</summary>
-              <section class="metric-grid" id="metricGrid"></section>
+          <aside class="result-stack">
+            <section class="result-card" aria-live="polite" id="results" aria-label="预测结果">
+              <header class="card-head">
+                <h2><svg aria-hidden="true"><use href="#result"/></svg><span id="resultTitle">结果面板</span></h2>
+                <div class="status-line">
+                  <strong id="statusText">等待计算</strong>
+                  <span id="pathLine"></span>
+                </div>
+              </header>
+              <div id="primaryResult" class="primary-result">
+                <svg class="structure" aria-hidden="true" viewBox="0 0 320 248">
+                  <defs>
+                    <pattern id="lattice" width="36" height="20.785" patternUnits="userSpaceOnUse">
+                      <path d="M0 0h6l6 10.392L6 20.785H0m12-10.393h12L30 0h6M24 10.392l6 10.393h6" stroke="#65deff" stroke-width=".9"/>
+                      <g fill="#adfbff" stroke="none"><circle cx="12" cy="10.392" r="1.8"/><circle cx="24" cy="10.392" r="1.8"/><circle cx="6" cy="0" r="2"/><circle cx="30" cy="0" r="2"/></g>
+                    </pattern>
+                    <linearGradient id="sheet" x1="0" x2=".6" y1="0" y2="1">
+                      <stop stop-color="#2754bc" stop-opacity=".7"/><stop offset="1" stop-color="#0897bf" stop-opacity=".18"/>
+                    </linearGradient>
+                    <g id="layer" transform="matrix(.82 .41 -.82 .41 160 10)">
+                      <rect width="158" height="158" rx="6" fill="url(#sheet)" stroke="#49c5fc" stroke-width="1.6"/>
+                      <rect width="158" height="158" rx="6" fill="url(#lattice)" stroke="none"/>
+                    </g>
+                  </defs>
+                  <path d="M30 75v96m260-96v96M160 140v104" stroke="#7dcbff" stroke-dasharray="3 5" opacity=".48"/>
+                  <use href="#layer" y="93" opacity=".46"/><use href="#layer" y="62" opacity=".66"/>
+                  <use href="#layer" y="31" opacity=".82"/><use href="#layer"/>
+                  <g fill="#7bf6ff" stroke="none"><circle cx="30" cy="75" r="3"/><circle cx="290" cy="75" r="3"/><circle cx="160" cy="140" r="3"/></g>
+                </svg>
+                <div class="result-copy">
+                  <span id="primaryLabel">理论 BET</span>
+                  <div class="result-reading">
+                    <strong id="primaryValue" class="empty-result">待计算</strong>
+                    <small id="primaryUnit"></small>
+                  </div>
+                  <p id="primaryMeta">填写样品属性，TEM 各行占比合计应为 100%</p>
+                </div>
+              </div>
+              <section class="messages" id="messages"></section>
+              <pre id="resultSummary" class="result-summary"></pre>
+              <details class="result-details" id="metricDetails">
+                <summary>全部指标</summary>
+                <section class="metric-grid" id="metricGrid"></section>
+              </details>
+              <details class="result-details" id="tableDetails">
+                <summary>结果明细</summary>
+                <div id="resultTable" class="table-wrap"></div>
+              </details>
+            </section>
+            <details class="model-details">
+              <summary><svg aria-hidden="true"><use href="#layers"/></svg>模型详情 <span id="version">—</span></summary>
+              <section class="model-status" id="modelStatus">正在读取模型配置</section>
             </details>
-            <details class="result-details" id="tableDetails">
-              <summary>结果明细</summary>
-              <div id="resultTable" class="table-wrap"></div>
-            </details>
-          </section>
-        </div>
-      </section>
+            <p class="scope"><svg aria-hidden="true"><use href="#info"/></svg>预测值仅供研究筛选，不能作为产品放行依据。</p>
+          </aside>
+      </div>
     </main>
 
-    <script src="js/core.js"></script>
-    <script src="js/api.js"></script>
-    <script src="js/ui.js"></script>
-    <script src="js/fields.js"></script>
-    <script src="js/tabular-paste.js?v=20261125"></script>
-    <script src="js/tabs-quick.js"></script>
-    <script src="js/tabs-predict.js"></script>
-    <script src="js/tabs-resistivity.js"></script>
-    <script src="js/tabs-batch.js"></script>
-    <script src="js/tabs-inverse.js"></script>
-    <script src="js/init.js"></script>
+    <script src="js/core.js?v=20261227-ui2"></script>
+    <script src="js/api.js?v=20261227-ui2"></script>
+    <script src="js/ui.js?v=20261227-ui2"></script>
+    <script src="js/fields.js?v=20261227-ui2"></script>
+    <script src="js/tabular-paste.js?v=20261227-ui2"></script>
+    <script src="js/tabs-quick.js?v=20261227-ui2"></script>
+    <script src="js/tabs-predict.js?v=20261227-ui2"></script>
+    <script src="js/tabs-resistivity.js?v=20261227-ui2"></script>
+    <script src="js/tabs-batch.js?v=20261227-ui2"></script>
+    <script src="js/tabs-inverse.js?v=20261227-ui2"></script>
+    <script src="js/init.js?v=20261227-ui2"></script>
   </body>
 </html>
