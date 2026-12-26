@@ -48,7 +48,7 @@
     return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
   }
 
-  function normalizePastedTable(value) {
+  function parsePastedRows(value) {
     const text = String(value || "").replace(/^\uFEFF/, "");
     if (!text.trim()) throw new Error("请先粘贴 Excel 单元格或 CSV 数据。");
     if (new Blob([text]).size > 1024 * 1024) throw new Error("粘贴内容不能超过 1 MB。");
@@ -59,6 +59,11 @@
     if (rows.some((row) => row.length !== selected.width)) throw new Error("粘贴表格的列数不一致，请检查缺失单元格或引号。");
     const headers = rows[0].map(key => key.toLowerCase());
     if (headers.includes("") || new Set(headers).size !== headers.length) throw new Error("表头不能留空或重复。");
+    return { rows, selected };
+  }
+
+  function normalizePastedTable(value) {
+    const { rows, selected } = parsePastedRows(value);
     const csv = rows.map((row) => row.map(csvCell).join(",")).join("\n");
     if (new Blob([csv]).size > 1024 * 1024) throw new Error("转换后的 CSV 超过 1 MB。");
     return {
@@ -71,6 +76,7 @@
 
   root.CNTBET = root.CNTBET || {};
   root.CNTBET.normalizePastedTable = normalizePastedTable;
-  if (typeof module !== "undefined" && module.exports) module.exports = { normalizePastedTable };
+  root.CNTBET.parsePastedRows = parsePastedRows;
+  if (typeof module !== "undefined" && module.exports) module.exports = { normalizePastedTable, parsePastedRows };
 })(typeof window === "undefined" ? globalThis : window);
 

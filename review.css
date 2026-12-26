@@ -1,0 +1,29 @@
+.audit-input, #reviewPanel {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px;
+  background: var(--tint);
+  color: var(--ink);
+  min-width: 0;
+  max-width: 100%;
+  margin: 14px 0;
+  font-size: 14px;
+}
+#reviewPanel[hidden], #accessControl[hidden] { display: none; }
+.audit-input summary, #reviewTitle { font-size: 15px; font-weight: 650; cursor: pointer; }
+#reviewTitle { cursor: auto; margin: 0 0 12px; }
+.audit-input .hint, #reviewBody p { margin: 10px 0; color: var(--muted); line-height: 1.7; overflow-wrap: anywhere; }
+.audit-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.audit-input textarea { width: 100%; margin: 6px 0; font-variant-numeric: tabular-nums; }
+#accessControl { display: block; font-weight: 600; }
+#accessValue { float: right; color: var(--accent); }
+#innerAccess { background: transparent; margin: 6px 0; padding: 0; box-shadow: none; width: 100%; border: none; height: 24px; accent-color: var(--accent); }
+#reviewBody .review-warning { color: var(--danger); font-weight: 600; }
+.audit-table { margin: 10px 0; overflow: auto; max-height: 270px; border-radius: 8px; border: 1px solid var(--line); }
+.audit-table table { border-collapse: collapse; width: 100%; min-width: 0; background: var(--panel); table-layout: auto; }
+.audit-table td, .audit-table th { white-space: nowrap; font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; padding: 8px 10px; color: var(--ink); border-bottom: 1px solid var(--line); }
+.audit-table th:first-child { text-align: left; }
+.audit-table tr:first-child th { position: sticky; top: 0; background: var(--panel); color: var(--muted); }
+#reviewSave { margin-top: 6px; }
+@media(max-width:520px){.audit-input, #reviewPanel { padding: 12px; } }
+.audit-controls button, #reviewSave { padding: 8px 14px; border-radius: 9px; min-height: 40px; }

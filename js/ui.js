@@ -133,6 +133,7 @@ CNTBET.labelForMetric = function (key) {
 };
 
 CNTBET.clearResult = function (running = false) {
+  CNTBET.review?.clear();
   const mode = CNTBET.qs(".mode-tabs .active").dataset.mode;
   CNTBET.qs("#resultTitle").textContent = running ? CNTBET.MODE_TITLES[mode] + "结果" : "结果面板";
   CNTBET.qs("#metricGrid").innerHTML = "";

@@ -98,6 +98,7 @@ function bindAction(selector, action) {
   bindAction("#batchClipboard", CNTBET.readBatchClipboard);
   bindAction("#batchPreviewRun", CNTBET.runImportPreview);
   bindAction("#batchPredictRun", CNTBET.runBatchPredict);
+  bindAction("#evaluateRun", CNTBET.review.evaluate);
   bindAction("#inverseRun", CNTBET.runInverse);
   CNTBET.qs("#predictFamily").addEventListener("change", (event) => CNTBET.renderFields("#predictFields", event.target.value));
   CNTBET.qs("#inverseFamily").addEventListener("change", (event) => {

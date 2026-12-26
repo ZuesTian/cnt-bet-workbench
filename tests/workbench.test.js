@@ -86,6 +86,11 @@ test("invalid TEM, SWCNT and inverse parameters do not reach the service", async
   await api.runInverse();
   assert.equal(calls.length, 0);
   row.count_ratio_pct = 100;
+  row.wall_count = 20;
+  await api.runQuick();
+  assert.equal(calls.length, 0);
+  assert.match(qs("#messages").innerHTML, /几何/);
+  row.wall_count = 8;
   await api.runQuick();
   assert.equal(calls[0].route, "/api/quick-estimate");
   assert.equal(qs("#results").dataset.state, "error");

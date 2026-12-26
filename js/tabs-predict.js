@@ -71,6 +71,7 @@ CNTBET.runPredict = async function () {
     CNTBET.setStatus("BET预测完成", CNTBET.modelDisplayName(data.model?.direct_model || data.model?.selected_model || ""));
     CNTBET.setMetrics(data.metrics);
     CNTBET.setResult(data, predictionSummary(data), data.rows);
+    CNTBET.review?.prediction(family, data);
   } catch (err) {
     CNTBET.setStatus("BET预测失败"); CNTBET.setMessage("error", err.message);
   }
@@ -147,6 +148,7 @@ CNTBET.runWhatIf = async function () {
       BET_predicted_p95: scenarioData.metrics?.BET_predicted_p95,
     });
     CNTBET.setResult(scenarioData, "", rows);
+    CNTBET.review?.prediction(family, scenarioData, baseData);
   } catch (err) {
     CNTBET.setStatus("What-if 对比失败"); CNTBET.setMessage("error", err.message);
   }

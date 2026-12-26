@@ -39,13 +39,18 @@ CNTBET.runQuick = async function () {
         throw new Error("第 " + (i + 1) + " 行的层数、外径和长度应大于 0，占比应为 0–100%。");
       }
       total += row.count_ratio_pct;
+      if (row.wall_count < 1 || row.diameter_nm <= 0.68 * (row.wall_count - 1)) {
+        throw new Error("第 " + (i + 1) + " 行几何不合理，请检查层数及外径（按层间距 0.34 nm 计算）。");
+      }
     }
     if (Math.abs(total - 100) > 0.1 + 1e-9) throw new Error("各行占比之和应为 100%（允许 0.1 个百分点的舍入误差）。");
+    const geometry = CNTBET.evaluation?.geometry(payload);
     const data = await CNTBET.api("/api/quick-estimate", payload);
     if (!Number.isFinite(data.metrics?.bet_physics)) throw new Error("服务未返回有效理论 BET，请重新计算。");
     CNTBET.setStatus("快速估算完成");
     CNTBET.setMetrics(data.metrics);
     CNTBET.setResult(data, quickSummary(data), data.detail);
+    CNTBET.review?.geometry(geometry, data.metrics.bet_physics);
   } catch (err) {
     CNTBET.setStatus("快速估算失败"); CNTBET.setMessage("error", err.message);
   }
